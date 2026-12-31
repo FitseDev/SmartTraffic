@@ -1,0 +1,51 @@
+# Dependencies & build output
+node_modules/
+dist/
+.vercel/
+*.tsbuildinfo
+
+# Environment files (never commit secrets)
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.streamlit/
+uploads/
+runs/
+
+# Local runtime data and trained weights
+*.pt
+*.onnx
+render/
+Items/
+items/
+
+# Large media & 3D assets (kept locally, not in git)
+*.mp4
+*.mov
+*.avi
+*.mkv
+*.webm
+*.blend
+*.blend1
+*.zip
+
+# Backups
+*.bak
+*.backup
+*.before_smart
+*.orig
+*~
+
+# OS / editors
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/

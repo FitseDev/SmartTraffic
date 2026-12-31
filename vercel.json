@@ -1,0 +1,7 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "vite",
+  "installCommand": "npm install --prefix traffic-light-controller",
+  "buildCommand": "npm run build --prefix traffic-light-controller",
+  "outputDirectory": "traffic-light-controller/dist"
+}

@@ -1,0 +1,7 @@
+starlette>=0.37
+uvicorn>=0.30
+opencv-python
+numpy
+ultralytics
+streamlit>=1.37
+matplotlib

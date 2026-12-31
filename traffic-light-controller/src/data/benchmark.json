@@ -1,0 +1,32 @@
+{
+  "note": "Closed-loop queue simulation (15 min per run, mean of 30 seeds per scenario). Not measured from the video feeds.",
+  "scenarios": [
+    {
+      "scenario": "Balanced",
+      "bestFixedGreen": 11,
+      "fixedAvgWait": 10.1,
+      "adaptiveAvgWait": 8.7,
+      "avgWaitChangePct": -13.9,
+      "fixedWorstWait": 27.7,
+      "adaptiveWorstWait": 22.8
+    },
+    {
+      "scenario": "Skewed",
+      "bestFixedGreen": 18,
+      "fixedAvgWait": 13.6,
+      "adaptiveAvgWait": 8.8,
+      "avgWaitChangePct": -35.2,
+      "fixedWorstWait": 40.3,
+      "adaptiveWorstWait": 26.9
+    },
+    {
+      "scenario": "Heavy north",
+      "bestFixedGreen": 45,
+      "fixedAvgWait": 37.0,
+      "adaptiveAvgWait": 10.1,
+      "avgWaitChangePct": -72.5,
+      "fixedWorstWait": 104.1,
+      "adaptiveWorstWait": 40.2
+    }
+  ]
+}
