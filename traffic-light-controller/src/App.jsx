@@ -28,6 +28,7 @@ const MODES = [
 
 const MAX_HISTORY = 90;
 const MAX_LOG = 300;
+const RENDER_BACKEND_URL = 'https://smarttraffic-5fe5.onrender.com';
 
 function makeHistoryPoint(t, signal) {
   const queues = signal?.queues || {};
@@ -173,6 +174,15 @@ export default function App() {
         setBackendInfo(null);
         setMode('simulation');
       });
+  }, []);
+
+  // Keep the Render free instance warm while the dashboard is open
+  useEffect(() => {
+    const ping = () => {
+      fetch(`${RENDER_BACKEND_URL}/api/health`, { cache: 'no-store' }).catch(() => {});
+    };
+    const id = setInterval(ping, 10 * 60 * 1000);
+    return () => clearInterval(id);
   }, []);
 
   // Reset timeline/log whenever user switches modes
