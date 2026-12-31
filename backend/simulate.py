@@ -1,8 +1,5 @@
 """Closed-loop queue simulation: cars leave only on green, so the signal changes waiting time."""
 import random
-import matplotlib
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
 import controller
 from controller import Controller, PHASES
 
@@ -38,6 +35,10 @@ def run(rates, adaptive, seed, seconds=900):
     return sum(waits) / len(waits), max(waits)
 
 def main():
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
     results = {}
     for name, rates in SCENARIOS.items():
         controller.FIXED_GREEN = BEST_FIXED[name]

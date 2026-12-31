@@ -23,9 +23,11 @@ adapts green times and explains each phase decision.
 │   └── set_zones.py, track.py, train_sim.py
 ├── blender/                    Blender scene generator + render dashboard
 ├── streamlit_app/              Streamlit landing page + demo pages
-├── data/                       Normalized approach zone polygons
+├── data/                       Zone polygons + committed Blender demo frames (WebP)
 ├── docs/                       Screenshots and design notes
 ├── requirements.txt
+├── requirements-render.txt     Lightweight API-only deps for the Render backend
+├── render.yaml                 Render blueprint (API + Blender demo, free plan)
 ├── run.sh
 └── vercel.json                 One-click Vercel config (root directory = repo root)
 ```
@@ -92,3 +94,36 @@ redeploy:
 
 Locally, Vite proxies `/api` and `/ws` to `http://127.0.0.1:8000`, so no env
 vars are needed for development.
+
+## Hosting the backend on Render
+
+The repo ships a Render blueprint (`render.yaml`) that runs the API-only build
+(`requirements-render.txt`: Starlette, Uvicorn, OpenCV headless, NumPy — no
+PyTorch) on Render's free plan. It serves `/api/health`, `/api/benchmark`,
+`/api/benchmark/custom`, and the Blender 3D demo from the committed
+`data/blender/` WebP frames + `truth.json`.
+
+1. In Render: **New + → Blueprint**, connect `FitseDev/SmartTraffic`, click **Apply**.
+   Render reads `render.yaml` and creates `menged-signal-backend`.
+2. Wait for the deploy, then open `https://<your-service>.onrender.com/api/health`
+   and confirm `"ok": true` and `"blenderAvailable": true`.
+3. In Vercel: project → **Settings → Environment Variables**, add
+   `VITE_API_BASE = https://<your-service>.onrender.com` (for the Production
+   environment). `VITE_WS_BASE` is optional — WebSocket URLs are derived as
+   `wss://<host>` automatically.
+4. Redeploy the Vercel project so Vite bakes in the new env var.
+
+Notes and limits:
+
+- Render's free instance sleeps after ~15 minutes of inactivity; the first
+  request after sleep takes ~30–60 s to wake. Upgrade to a paid instance if
+  that is a problem.
+- The Render build intentionally omits `ultralytics` / PyTorch. Uploaded-video
+  and live-camera YOLO streaming stay local (torch needs far more than the free
+  512 MB, and the live phone camera is on your LAN, unreachable from the cloud).
+  For those, run the full stack locally with `./run.sh` and `requirements.txt`.
+- Uploads and zone edits on Render are ephemeral on the free plan (filesystem
+  resets on deploy/sleep).
+- If you later want YOLO in the cloud, switch the build to `requirements.txt`,
+  include `yolo11n.pt` (or download it at startup) and a sample `street.mp4`
+  on a paid instance with 2 GB+ RAM.

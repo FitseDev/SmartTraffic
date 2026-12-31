@@ -1,0 +1,8 @@
+# Lightweight dependencies for the Render backend deploy.
+# Serves the API, WebSocket endpoints, benchmark and Blender demo.
+# YOLO video/live streaming is intentionally excluded (needs torch + local
+# camera/video assets and much more RAM than render's free instance offers).
+starlette>=0.37
+uvicorn[standard]>=0.30
+opencv-python-headless
+numpy

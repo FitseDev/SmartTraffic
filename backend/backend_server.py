@@ -44,7 +44,14 @@ from controller import CAPACITY, Controller, PHASES
 from simulate import BEST_FIXED, SCENARIOS, run as sim_run
 
 ROOT = Path(__file__).resolve().parent.parent
-RENDER_DIR = ROOT / "render" / "adaptive"
+BLENDER_DIR = ROOT / "data" / "blender"
+BLENDER_EXTENSIONS = (
+    (".webp", "image/webp"),
+    (".png", "image/png"),
+    (".jpg", "image/jpeg"),
+    (".jpeg", "image/jpeg"),
+)
+RENDER_DIR = BLENDER_DIR / "adaptive"
 TRUTH_PATH = RENDER_DIR / "truth.json"
 DEFAULT_VIDEO = "street.mp4"
 UPLOADS_DIR = ROOT / "uploads"
@@ -78,7 +85,7 @@ def get_yolo_model():
 
 def load_blender_meta(mode: str = "adaptive", force_reload: bool = False) -> dict[str, Any]:
     clean_mode = "fixed" if str(mode).lower() == "fixed" else "adaptive"
-    render_dir = ROOT / "render" / clean_mode
+    render_dir = BLENDER_DIR / clean_mode
     truth_path = render_dir / "truth.json"
 
     if not force_reload and clean_mode in _blender_caches:
@@ -94,16 +101,19 @@ def load_blender_meta(mode: str = "adaptive", force_reload: bool = False) -> dic
 
     truth_by_frame = {int(row["frame"]): row for row in truth_rows if "frame" in row}
     frame_numbers: list[int] = []
-    for frame_path in sorted(render_dir.glob("*.png")):
-        try:
-            number = int(frame_path.stem)
-        except ValueError:
-            continue
-        if number in truth_by_frame:
-            frame_numbers.append(number)
+    for ext, _media_type in BLENDER_EXTENSIONS:
+        for frame_path in sorted(render_dir.glob(f"*{ext}")):
+            try:
+                number = int(frame_path.stem)
+            except ValueError:
+                continue
+            if number in truth_by_frame:
+                frame_numbers.append(number)
+        if frame_numbers:
+            break
 
     if not frame_numbers:
-        return {"available": False, "mode": clean_mode, "error": f"No rendered PNGs match truth.json in {render_dir}"}
+        return {"available": False, "mode": clean_mode, "error": f"No rendered frames match truth.json in {render_dir}"}
 
     if len(frame_numbers) > 1:
         deltas = [
@@ -537,10 +547,15 @@ async def api_blender_frame(request):
         return JSONResponse({"error": "Invalid frame number"}, status_code=400)
 
     mode = "fixed" if request.query_params.get("mode", "adaptive").lower() == "fixed" else "adaptive"
-    image_path = ROOT / "render" / mode / f"{frame_no:05d}.png"
-    if not image_path.exists():
-        return JSONResponse({"error": f"Frame {frame_no} not found for mode {mode}"}, status_code=404)
-    return FileResponse(str(image_path), media_type="image/png")
+    for ext, media_type in BLENDER_EXTENSIONS:
+        image_path = BLENDER_DIR / mode / f"{frame_no:05d}{ext}"
+        if image_path.exists():
+            return FileResponse(
+                str(image_path),
+                media_type=media_type,
+                headers={"Cache-Control": "public, max-age=86400"},
+            )
+    return JSONResponse({"error": f"Frame {frame_no} not found for mode {mode}"}, status_code=404)
 
 
 async def api_benchmark(_request):
